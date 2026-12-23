@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XAUUSD Signals</title>
+<script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+body{margin:0;padding:10px;background:#0e1117;color:#e6e6e6;font:14px system-ui,sans-serif}
+h3{margin:14px 0 6px}
+select,input,button{background:#1b2029;color:#e6e6e6;border:1px solid #333;border-radius:6px;padding:7px}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+#wrap{position:relative;overflow:hidden;margin-top:8px}
+#chart{height:420px}
+.zone{position:absolute;left:0;pointer-events:none;z-index:3;font-size:11px;padding-left:4px}
+.S{background:#ef535030;border:1px solid #ef5350}
+.D{background:#26a69a30;border:1px solid #26a69a}
+table{width:100%;border-collapse:collapse;font-size:12px}
+td,th{padding:5px;border-bottom:1px solid #262b35;text-align:left}
+.buy{color:#26a69a}.sell{color:#ef5350}
+#latest{font-size:18px;font-weight:700;margin-top:8px}
+#tv{height:420px}
+small{color:#999}
+</style>
+</head>
+<body>
+<div class="row">
+  <select id="src">
+    <option value="binance">PAXG/USDT (free, gold proxy)</option>
+    <option value="twelve">XAU/USD (Twelve Data key)</option>
+  </select>
+  <select id="tf"><option value="5">M5</option><option value="15">M15</option><option value="60">H1</option></select>
+  <input id="key" type="password" placeholder="Twelve Data API key">
+  <button id="alerts">Enable alerts</button>
+</div>
+<div id="latest">Loading...</div>
+<small id="status"></small>
+<div id="wrap"><div id="chart"></div></div>
+
+<h3>QM signals</h3>
+<table><thead><tr><th>Time (MYT)</th><th>Type</th><th>Entry</th><th>SL</th><th>TP</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table>
+
+<h3>TradingView (OANDA:XAUUSD)</h3>
+<div id="tv" class="tradingview-widget-container"><div class="tradingview-widget-container__widget" style="height:100%"></div>
+<script src="https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js" async>
+{"symbol":"OANDA:XAUUSD","interval":"5","timezone":"Asia/Kuala_Lumpur","theme":"dark","autosize":true,"allow_symbol_change":true}
+</script></div>
+<p><small>Educational tool, not financial advice. Signals use closed candles only.</small></p>
+<script src="signals.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
