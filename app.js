@@ -37,14 +37,14 @@ async function update() {
     const all = await fetchCandles(src, frame);
     if (id !== run) return;
     const closed = all.filter(c => c.time + frame * 60 <= Date.now() / 1000);
-    const res = analyze(closed);
+    const res = analyze(closed, $('mode').value);
     series.setData(all.map(c => ({ ...c, time: c.time + MYT })));
     series.setMarkers(res.signals.map(s => ({
       time: s.time + MYT,
       position: s.side === 'BUY' ? 'belowBar' : 'aboveBar',
       shape: s.side === 'BUY' ? 'arrowUp' : 'arrowDown',
       color: s.side === 'BUY' ? '#26a69a' : '#ef5350',
-      text: 'QM ' + s.side
+      text: s.kind + ' ' + s.side
     })));
     lines.forEach(l => series.removePriceLine(l));
     lines = res.sr.map(l => series.createPriceLine({ price: l.price, color: '#f0b90b', lineStyle: 2, title: 'S/R x' + l.n }));
@@ -84,10 +84,10 @@ function render(signals, feed) {
   const levels = s => `<div class="levels"><div><span>Entry</span>${s.entry.toFixed(2)}</div><div><span>Stop loss</span>${s.sl.toFixed(2)}</div><div><span>Take profit</span>${s.tp.toFixed(2)}</div></div>`;
   const s = signals[signals.length - 1];
   $('latest').innerHTML = s && s.result === 'Open'
-    ? `<div class="big ${s.side}">QM ${s.side}${s.zone ? ' ★' : ''}</div><small>${fmt(s.time)}</small>${levels(s)}`
-    : '<div class="big">No active signal</div><small>Waiting for a QM retest.</small>';
+    ? `<div class="big ${s.side}">${s.kind} ${s.side}${s.zone ? ' ★' : ''}</div><small>${fmt(s.time)}</small>${levels(s)}`
+    : '<div class="big">No active signal</div><small>Waiting for a setup.</small>';
   $('rows').innerHTML = signals.slice(-10).reverse().map(x =>
-    `<div class="card sig"><div class="top"><b class="${x.side}">QM ${x.side}${x.zone ? ' ★' : ''}</b><span class="tag">${x.result}</span></div><small>${fmt(x.time)}</small>${levels(x)}</div>`).join('') || '<p>No signals yet.</p>';
+    `<div class="card sig"><div class="top"><b class="${x.side}">${x.kind} ${x.side}${x.zone ? ' ★' : ''}</b><span class="tag">${x.result}</span></div><small>${fmt(x.time)}</small>${levels(x)}</div>`).join('') || '<p>No signals yet.</p>';
   const done = signals.filter(x => x.result !== 'Open');
   const wins = done.filter(x => x.result === 'TP').length;
   $('wins').textContent = wins;
@@ -147,6 +147,8 @@ $('key').value = store.get('tdkey') || '';
 $('key').onchange = () => { store.set('tdkey', $('key').value.trim()); update(); };
 $('src').value = store.get('src') || 'binance';
 $('src').onchange = () => { store.set('src', $('src').value); lastSignal = null; setSymbol(); update(); };
+$('mode').value = store.get('mode') || 'all';
+$('mode').onchange = () => { store.set('mode', $('mode').value); lastSignal = null; update(); };
 $('sound').onclick = () => {
   audio = audio || new (window.AudioContext || window.webkitAudioContext)();
   audio.resume();
