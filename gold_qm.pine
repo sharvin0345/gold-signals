@@ -104,7 +104,7 @@ if barstate.isconfirmed
                     slLine := line.new(bar_index, sl, bar_index + 20, sl, color=color.red, style=line.style_dashed)
                     tpLine := line.new(bar_index, tp, bar_index + 20, tp, color=color.green, style=line.style_dashed)
                     alert("QM " + (side == -1 ? "SELL" : "BUY") + " " + syminfo.ticker + " entry " + str.tostring(close, format.mintick) + " SL " + str.tostring(sl, format.mintick) + " TP " + str.tostring(tp, format.mintick), alert.freq_once_per_bar_close)
-            if dead or touched
+            if dead or (touched and (side == -1 ? close < level and close < open : close > level and close > open))
                 array.remove(qSide, i)
                 array.remove(qLevel, i)
                 array.remove(qHead, i)

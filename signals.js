@@ -42,8 +42,8 @@ function analyze(c, mode = 'all') {
         const tp = x.close + (x.close - sl) * RR;
         const zone = zones.some(z => z.type === (sell ? 'S' : 'D') && x.high >= z.lo && x.low <= z.hi);
         signals.push({ i, kind: 'QM', time: x.time, side: q.side, entry: x.close, sl, tp, zone, result: 'Open' });
+        setups.splice(k, 1);
       }
-      setups.splice(k, 1); // first touch only
     }
 
     // extra entries: zone or S/R rejection, spaced by a cooldown
